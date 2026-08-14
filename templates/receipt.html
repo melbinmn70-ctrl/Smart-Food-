@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block title %}Receipt #{{ order.order_id }} — SmartFood{% endblock %}
+{% block content %}
+<div style="padding-top:90px;background:var(--dark);min-height:100vh;padding-bottom:60px">
+  <div class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <a href="{% url 'my_orders' %}" class="sf-btn-outline">
+        <i class="fas fa-arrow-left me-2"></i>Back to Orders
+      </a>
+      <button onclick="window.print()" class="sf-btn-primary">
+        <i class="fas fa-print me-2"></i>Print Receipt
+      </button>
+    </div>
+
+    <div class="receipt-card" style="max-width:580px;margin:auto">
+
+      <!-- Header -->
+      <div class="receipt-header" style="background:linear-gradient(135deg,var(--orange),#ff9a3c);padding:36px;border-radius:20px 20px 0 0;text-align:center">
+        <div style="font-size:2.5rem">🍕</div>
+        <h2 style="color:#fff;font-weight:800;margin-top:8px">SmartFood</h2>
+        <p style="color:rgba(255,255,255,.8);font-size:.9rem;margin-bottom:12px">AI-Powered Food Ordering Platform</p>
+        <span style="background:#fff;color:var(--orange);font-weight:700;padding:6px 20px;border-radius:30px;font-size:.85rem">
+          DIGITAL RECEIPT
+        </span>
+      </div>
+
+      <!-- Body -->
+      <div class="p-4" style="background:var(--card-bg);border-radius:0 0 20px 20px">
+
+        <!-- Order Info -->
+        <div class="row g-3 mb-4">
+          <div class="col-6">
+            <div style="color:#888;font-size:.8rem;margin-bottom:2px">Order ID</div>
+            <div style="color:var(--orange);font-weight:700;font-size:1rem">#{{ order.order_id }}</div>
+          </div>
+          <div class="col-6 text-end">
+            <div style="color:#888;font-size:.8rem;margin-bottom:2px">Date & Time</div>
+            <div style="color:#ddd;font-weight:600;font-size:.9rem">{{ order.created_at|date:"d M Y" }}</div>
+            <div style="color:#aaa;font-size:.8rem">{{ order.created_at|date:"H:i" }}</div>
+          </div>
+          <div class="col-6">
+            <div style="color:#888;font-size:.8rem;margin-bottom:2px">Customer</div>
+            <div style="color:#ddd;font-weight:600">{{ order.user.get_full_name|default:order.user.username }}</div>
+          </div>
+          <div class="col-6 text-end">
+            <div style="color:#888;font-size:.8rem;margin-bottom:2px">Status</div>
+            <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+          </div>
+        </div>
+
+        <!-- Dashed divider -->
+        <div style="border-top:2px dashed rgba(255,255,255,.1);margin:16px 0"></div>
+
+        <!-- Items -->
+        <h6 style="color:#fff;font-weight:600;margin-bottom:12px">
+          <i class="fas fa-list me-2" style="color:var(--orange)"></i>Items Ordered
+        </h6>
+
+        {% for item in order.items.all %}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <img src="{{ item.food_item.image_url|default:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=80&q=60' }}"
+                 style="width:42px;height:42px;border-radius:8px;object-fit:cover" alt="{{ item.food_item.name }}">
+            <div>
+              <div style="color:#ddd;font-weight:500;font-size:.9rem">{{ item.food_item.name }}</div>
+              <div style="color:#888;font-size:.8rem">₹{{ item.unit_price }} × {{ item.quantity }}</div>
+            </div>
+          </div>
+          <span style="color:var(--orange);font-weight:600">₹{{ item.subtotal }}</span>
+        </div>
+        {% endfor %}
+
+        <div style="border-top:2px dashed rgba(255,255,255,.1);margin:16px 0"></div>
+
+        <!-- Pricing breakdown -->
+        <div class="d-flex justify-content-between mb-2">
+          <span style="color:#aaa;font-size:.9rem">Subtotal</span>
+          <span style="color:#ddd">₹{{ order.subtotal }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span style="color:#aaa;font-size:.9rem">GST (5%)</span>
+          <span style="color:#ddd">₹{{ order.gst }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span style="color:#aaa;font-size:.9rem">Delivery</span>
+          <span style="{% if order.delivery_charge == 0 %}color:#20c997;font-weight:600{% else %}color:#ddd{% endif %}">
+            {% if order.delivery_charge == 0 %}FREE{% else %}₹{{ order.delivery_charge }}{% endif %}
+          </span>
+        </div>
+        {% if order.discount and order.discount > 0 %}
+        <div class="d-flex justify-content-between mb-2">
+          <span style="color:#20c997;font-size:.9rem">
+            <i class="fas fa-tag me-1"></i>Coupon Discount
+          </span>
+          <span style="color:#20c997;font-weight:600">- ₹{{ order.discount }}</span>
+        </div>
+        {% endif %}
+
+        <div style="border-top:2px solid rgba(255,255,255,.1);margin:16px 0"></div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <span style="color:#fff;font-weight:700;font-size:1.1rem">Total Paid</span>
+          <span style="color:var(--orange);font-weight:800;font-size:1.5rem">₹{{ order.total_amount }}</span>
+        </div>
+
+        <!-- Payment info -->
+        <div class="row g-2 mb-4">
+          <div class="col-6">
+            <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px">
+              <div style="color:#888;font-size:.75rem">Payment Method</div>
+              <div style="color:#ddd;font-weight:600;font-size:.9rem;margin-top:2px">{{ order.get_payment_method_display }}</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px">
+              <div style="color:#888;font-size:.75rem">Payment Status</div>
+              <div style="font-weight:600;font-size:.9rem;margin-top:2px;color:{% if order.payment_status %}#20c997{% else %}#ffc107{% endif %}">
+                {% if order.payment_status %}Paid{% else %}Pending{% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delivery address -->
+        <div style="background:rgba(255,107,53,.06);border:1px solid rgba(255,107,53,.15);border-radius:12px;padding:14px;margin-bottom:20px">
+          <div style="color:var(--orange);font-size:.8rem;font-weight:600;margin-bottom:4px">
+            <i class="fas fa-map-marker-alt me-1"></i>Delivery Address
+          </div>
+          <div style="color:#ccc;font-size:.88rem">{{ order.delivery_address }}</div>
+        </div>
+
+        <!-- Thank you -->
+        <div style="background:linear-gradient(135deg,rgba(255,107,53,.12),rgba(255,154,60,.06));border:1px solid rgba(255,107,53,.2);border-radius:14px;padding:18px;text-align:center">
+          <div style="font-size:1.5rem">🎉</div>
+          <div style="color:var(--orange);font-weight:700;font-size:1rem;margin-top:6px">Thank you for ordering with SmartFood!</div>
+          <div style="color:#888;font-size:.85rem;margin-top:4px">We hope you enjoyed your meal. See you again soon!</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

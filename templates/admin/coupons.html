@@ -1,0 +1,66 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Coupons — Admin{% endblock %}
+{% block page_title %}🏷️ Manage Coupons{% endblock %}
+{% block content %}
+
+<div class="stat-card mb-4">
+  <div style="color:#fff;font-weight:600;margin-bottom:16px"><i class="fas fa-plus-circle me-2" style="color:var(--orange)"></i>Create New Coupon</div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-2"><label class="sf-label">Code *</label><input type="text" name="code" class="sf-input" placeholder="SAVE20" required style="text-transform:uppercase"></div>
+      <div class="col-md-2"><label class="sf-label">Type</label>
+        <select name="coupon_type" class="sf-input">
+          <option value="percentage">Percentage %</option>
+          <option value="flat">Flat ₹ Amount</option>
+          <option value="free_delivery">Free Delivery</option>
+        </select>
+      </div>
+      <div class="col-md-2"><label class="sf-label">Discount Value</label><input type="number" name="discount_value" class="sf-input" value="10" step="0.01" min="0"></div>
+      <div class="col-md-2"><label class="sf-label">Min Order (₹)</label><input type="number" name="min_order_amount" class="sf-input" value="0" min="0"></div>
+      <div class="col-md-1"><label class="sf-label">Max Uses</label><input type="number" name="max_uses" class="sf-input" value="100" min="1"></div>
+      <div class="col-md-3"><label class="sf-label">Valid Until *</label><input type="datetime-local" name="valid_to" class="sf-input" required></div>
+      <div class="col-md-8"><label class="sf-label">Description</label><input type="text" name="description" class="sf-input" placeholder="e.g. 20% off for new users"></div>
+      <div class="col-md-4 d-flex align-items-end">
+        <button type="submit" class="sf-btn-primary w-100" style="padding:10px"><i class="fas fa-plus me-2"></i>Create Coupon</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="stat-card">
+  <div style="color:#fff;font-weight:600;margin-bottom:16px">All Coupons ({{ coupons.count }})</div>
+  <div class="table-responsive">
+    <table class="table admin-table">
+      <thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Min Order</th><th>Used / Max</th><th>Valid Until</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for c in coupons %}
+        <tr>
+          <td style="color:var(--orange);font-weight:700;letter-spacing:.5px">{{ c.code }}</td>
+          <td style="color:#aaa">{{ c.get_coupon_type_display }}</td>
+          <td style="color:#fff;font-weight:600">
+            {% if c.coupon_type == 'percentage' %}{{ c.discount_value }}%
+            {% elif c.coupon_type == 'flat' %}₹{{ c.discount_value }}
+            {% else %}Free Delivery{% endif %}
+          </td>
+          <td style="color:#aaa">₹{{ c.min_order_amount }}</td>
+          <td>
+            <span style="color:#ddd">{{ c.used_count }}</span><span style="color:#666"> / {{ c.max_uses }}</span>
+          </td>
+          <td style="color:#aaa">{{ c.valid_to|date:"d M Y, H:i" }}</td>
+          <td>
+            {% if c.is_valid %}
+            <span style="background:rgba(32,201,151,.12);color:#20c997;padding:3px 10px;border-radius:8px;font-size:.8rem;font-weight:600">✓ Active</span>
+            {% else %}
+            <span style="background:rgba(220,53,69,.12);color:#f1aeb5;padding:3px 10px;border-radius:8px;font-size:.8rem;font-weight:600">Expired</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align:center;color:#888;padding:24px!important">No coupons yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

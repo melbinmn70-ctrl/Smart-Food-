@@ -1,0 +1,96 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up — SmartFood</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<style>
+body{min-height:100vh;background:var(--dark);display:flex;align-items:center;justify-content:center;padding:30px 15px;}
+.signup-card{background:var(--card-bg);border:1px solid var(--border);border-radius:24px;padding:40px;max-width:520px;width:100%;}
+.progress-steps{display:flex;gap:8px;margin-bottom:30px;}
+.step{height:4px;flex:1;border-radius:4px;background:var(--border);}
+.step.done{background:var(--orange);}
+</style>
+</head>
+<body>
+<div class="signup-card">
+  <div class="text-center mb-4">
+    <a href="{% url 'home' %}" style="font-size:2rem;text-decoration:none">🍕</a>
+    <h3 class="fw-bold mt-2">Create Account</h3>
+    <p class="text-muted small">Join SmartFood and enjoy AI-powered food ordering</p>
+  </div>
+
+  {% if messages %}
+    {% for msg in messages %}
+    <div class="alert alert-dismissible small" style="background:rgba(220,53,69,.15);border:1px solid #dc3545;color:#f1aeb5;border-radius:10px">{{ msg }}
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="sf-label">Full Name</label>
+        <input type="text" name="full_name" class="sf-input" placeholder="e.g. Priya Sharma" required>
+      </div>
+      <div class="col-md-6">
+        <label class="sf-label">Username</label>
+        <input type="text" name="username" class="sf-input" placeholder="Choose a username" required>
+      </div>
+      <div class="col-md-6">
+        <label class="sf-label">Phone Number</label>
+        <input type="tel" name="phone" class="sf-input" placeholder="+91 XXXXX XXXXX">
+      </div>
+      <div class="col-12">
+        <label class="sf-label">Email Address</label>
+        <input type="email" name="email" class="sf-input" placeholder="you@example.com" required>
+      </div>
+      <div class="col-md-6">
+        <label class="sf-label">Password</label>
+        <input type="password" name="password" class="sf-input" placeholder="Min 8 characters" id="pwd" required>
+      </div>
+      <div class="col-md-6">
+        <label class="sf-label">Confirm Password</label>
+        <input type="password" name="confirm_password" class="sf-input" placeholder="Re-enter password" id="cpwd" required>
+      </div>
+      <div class="col-12">
+        <div id="pwd-match" class="small mt-1"></div>
+      </div>
+      <div class="col-12">
+        <label class="d-flex align-items-center gap-2">
+          <input type="checkbox" required style="width:18px;height:18px;accent-color:var(--orange)">
+          <span class="small text-muted">I agree to the <a href="#" style="color:var(--orange)">Terms</a> and <a href="#" style="color:var(--orange)">Privacy Policy</a></span>
+        </label>
+      </div>
+      <div class="col-12">
+        <button type="submit" class="sf-btn-primary w-100 py-3 mt-2">
+          <i class="fas fa-rocket me-2"></i>Create My Account
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <p class="text-center text-muted small mt-4">
+    Already have an account? <a href="{% url 'login' %}" style="color:var(--orange);text-decoration:none;font-weight:600">Sign In</a>
+  </p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+document.getElementById('cpwd').addEventListener('input', function() {
+    const el = document.getElementById('pwd-match');
+    if (this.value === document.getElementById('pwd').value) {
+        el.textContent = '✓ Passwords match'; el.style.color = '#198754';
+    } else {
+        el.textContent = '✗ Passwords do not match'; el.style.color = '#dc3545';
+    }
+});
+</script>
+</body>
+</html>

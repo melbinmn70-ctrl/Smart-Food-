@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — SmartFood{% endblock %}
+{% block content %}
+<div style="padding-top:90px;background:var(--dark);min-height:100vh;padding-bottom:60px">
+  <div class="container py-4" style="max-width:720px">
+
+    <!-- Profile Header -->
+    <div class="text-center mb-5">
+      <div style="width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#ff9a3c);
+                  display:flex;align-items:center;justify-content:center;font-size:2.5rem;font-weight:700;
+                  margin:auto;box-shadow:0 8px 30px rgba(255,107,53,.4)">
+        {{ user.first_name.0|default:user.username.0|upper }}
+      </div>
+      <h3 class="fw-700 mt-3" style="color:#fff">{{ user.get_full_name|default:user.username }}</h3>
+      <p style="color:#aaa">{{ user.email }}</p>
+      <span style="background:rgba(255,107,53,.15);color:var(--orange);border:1px solid rgba(255,107,53,.3);
+                   padding:5px 16px;border-radius:20px;font-size:.82rem;font-weight:600">
+        Member since {{ user.date_joined|date:"M Y" }}
+      </span>
+    </div>
+
+    <!-- Edit Form -->
+    <div class="sf-card p-4 mb-4">
+      <h5 class="fw-600 mb-4" style="color:#fff">
+        <i class="fas fa-user-edit me-2" style="color:var(--orange)"></i>Edit Profile
+      </h5>
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="sf-label">First Name</label>
+            <input type="text" name="first_name" class="sf-input" value="{{ user.first_name }}" placeholder="First name">
+          </div>
+          <div class="col-md-6">
+            <label class="sf-label">Last Name</label>
+            <input type="text" name="last_name" class="sf-input" value="{{ user.last_name }}" placeholder="Last name">
+          </div>
+          <div class="col-md-6">
+            <label class="sf-label">Email Address</label>
+            <input type="email" name="email" class="sf-input" value="{{ user.email }}" placeholder="you@example.com">
+          </div>
+          <div class="col-md-6">
+            <label class="sf-label">Phone Number</label>
+            <input type="tel" name="phone" class="sf-input" value="{{ profile.phone }}" placeholder="+91 98765 43210">
+          </div>
+          <div class="col-12">
+            <label class="sf-label">Default Delivery Address</label>
+            <textarea name="address" class="sf-input" rows="2"
+                      placeholder="House no., street, area, city, pincode...">{{ profile.address }}</textarea>
+          </div>
+          <div class="col-12 mt-2">
+            <button type="submit" class="sf-btn-primary px-5 py-2" style="font-weight:600">
+              <i class="fas fa-save me-2"></i>Save Changes
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Quick Access Cards -->
+    <div class="row g-3">
+      <div class="col-4">
+        <a href="{% url 'my_orders' %}" class="sf-card p-3 text-center d-block text-decoration-none" style="transition:.3s">
+          <div style="font-size:1.8rem">📦</div>
+          <div style="color:#fff;font-weight:600;font-size:.9rem;margin-top:8px">My Orders</div>
+        </a>
+      </div>
+      <div class="col-4">
+        <a href="{% url 'wishlist' %}" class="sf-card p-3 text-center d-block text-decoration-none" style="transition:.3s">
+          <div style="font-size:1.8rem">❤️</div>
+          <div style="color:#fff;font-weight:600;font-size:.9rem;margin-top:8px">Wishlist</div>
+        </a>
+      </div>
+      <div class="col-4">
+        <a href="{% url 'my_complaints' %}" class="sf-card p-3 text-center d-block text-decoration-none" style="transition:.3s">
+          <div style="font-size:1.8rem">💬</div>
+          <div style="color:#fff;font-weight:600;font-size:.9rem;margin-top:8px">Complaints</div>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

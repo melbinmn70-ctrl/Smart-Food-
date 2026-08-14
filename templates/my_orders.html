@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}My Orders — SmartFood{% endblock %}
+{% block content %}
+<div style="padding-top:90px;background:var(--dark);min-height:100vh">
+  <div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="fw-700" style="color:#fff">📦 My Orders</h2>
+      <a href="{% url 'menu' %}" class="sf-btn-primary" style="padding:8px 20px">
+        <i class="fas fa-plus me-2"></i>New Order
+      </a>
+    </div>
+
+    {% if orders %}
+    {% for order in orders %}
+    <div class="sf-card p-4 mb-3">
+      <div class="row align-items-center g-3">
+
+        <div class="col-md-3">
+          <div style="color:var(--orange);font-weight:700;font-size:1rem">#{{ order.order_id }}</div>
+          <div style="color:#888;font-size:.82rem;margin-top:3px">
+            <i class="fas fa-calendar me-1"></i>{{ order.created_at|date:"d M Y, H:i" }}
+          </div>
+          <div class="mt-2">
+            <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div style="color:#888;font-size:.82rem;margin-bottom:4px">Items ordered:</div>
+          {% for item in order.items.all %}
+          <div style="color:#ddd;font-size:.88rem">
+            <i class="fas fa-circle" style="font-size:.4rem;color:var(--orange);vertical-align:middle;margin-right:5px"></i>
+            {{ item.food_item.name }} × {{ item.quantity }}
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="col-md-2 text-center">
+          <div style="color:var(--orange);font-weight:800;font-size:1.2rem">₹{{ order.total_amount }}</div>
+          <div style="color:#888;font-size:.8rem">{{ order.get_payment_method_display }}</div>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2 justify-content-md-end">
+          <a href="{% url 'receipt' order.order_id %}" class="sf-btn-outline" style="padding:7px 16px;font-size:.85rem">
+            <i class="fas fa-receipt me-1"></i>Receipt
+          </a>
+        </div>
+
+      </div>
+    </div>
+    {% endfor %}
+
+    {% else %}
+    <div class="text-center py-5" data-aos="fade-up">
+      <div style="font-size:5rem">📦</div>
+      <h3 class="fw-700 mt-4" style="color:#fff">No orders yet</h3>
+      <p style="color:#aaa;margin-top:8px">Start ordering to see your history here</p>
+      <a href="{% url 'menu' %}" class="sf-btn-primary mt-3 d-inline-block text-decoration-none px-5 py-3">
+        <i class="fas fa-utensils me-2"></i>Browse Menu
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

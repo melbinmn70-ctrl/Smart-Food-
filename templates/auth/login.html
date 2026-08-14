@@ -1,0 +1,116 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — SmartFood</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<style>
+body{min-height:100vh;overflow:hidden;}
+.auth-wrap{display:flex;min-height:100vh;}
+.auth-left{flex:1;background:linear-gradient(135deg,rgba(0,0,0,.85),rgba(0,0,0,.6)),url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1200') center/cover;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:60px;}
+.auth-right{width:480px;background:var(--dark2);display:flex;align-items:center;justify-content:center;padding:40px;overflow-y:auto;}
+.auth-card{width:100%;max-width:400px;}
+.auth-tagline{font-size:clamp(1.8rem,3vw,3rem);font-weight:800;color:#fff;line-height:1.2;}
+.auth-sub{color:rgba(255,255,255,.6);margin-top:16px;font-size:1rem;}
+.food-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px;}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:6px 16px;border-radius:30px;color:#fff;font-size:.85rem;backdrop-filter:blur(10px);}
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;}
+.divider hr{flex:1;border-color:var(--border);}
+.divider span{color:var(--text-muted);font-size:.85rem;}
+@media(max-width:768px){.auth-left{display:none;}.auth-right{width:100%;}}
+</style>
+</head>
+<body>
+<div class="auth-wrap">
+  <!-- Left panel -->
+  <div class="auth-left">
+    <div>
+      <div class="mb-4" style="font-size:2.5rem">🍕</div>
+      <div class="auth-tagline">Smart Food<br>Ordering<br><span style="color:var(--orange)">Experience</span></div>
+      <p class="auth-sub">AI-powered recommendations. Real-time tracking.<br>Delivered to your door.</p>
+      <div class="food-chips">
+        <span class="chip">🤖 AI Recommendations</span>
+        <span class="chip">⚡ Fast Delivery</span>
+        <span class="chip">🎁 Exclusive Vouchers</span>
+        <span class="chip">⭐ 4.8 Rated</span>
+        <span class="chip">🔒 Secure Payments</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right panel -->
+  <div class="auth-right">
+    <div class="auth-card">
+      <div class="text-center mb-4">
+        <div style="font-size:2.5rem">🍕</div>
+        <h2 class="fw-700 mt-2">Welcome Back!</h2>
+        <p class="text-muted small">Sign in to your SmartFood account</p>
+      </div>
+
+      {% if messages %}
+        {% for msg in messages %}
+        <div class="alert alert-dismissible small" style="background:rgba(220,53,69,.15);border:1px solid #dc3545;color:#f1aeb5;border-radius:10px" role="alert">
+          {{ msg }}<button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="post" action="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="sf-label">Username</label>
+          <div class="position-relative">
+            <input type="text" name="username" class="sf-input" placeholder="Enter your username" required>
+            <i class="fas fa-user position-absolute" style="right:14px;top:50%;transform:translateY(-50%);color:var(--text-muted)"></i>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="sf-label">Password</label>
+          <div class="position-relative">
+            <input type="password" name="password" class="sf-input" id="pwd" placeholder="Enter your password" required>
+            <i class="fas fa-eye position-absolute" id="toggle-pwd" onclick="togglePwd()" style="right:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);cursor:pointer;"></i>
+          </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <label class="d-flex align-items-center gap-2 cursor-pointer">
+            <input type="checkbox" class="form-check-input" style="background:var(--dark3);border-color:var(--border)">
+            <span class="small text-muted">Remember me</span>
+          </label>
+          <a href="#" class="small" style="color:var(--orange)">Forgot password?</a>
+        </div>
+        <button type="submit" class="sf-btn-primary w-100 py-3">
+          <i class="fas fa-sign-in-alt me-2"></i>Sign In
+        </button>
+      </form>
+
+      <div class="divider"><hr><span>OR</span><hr></div>
+
+      <div class="d-grid gap-2 mb-4">
+        <button class="btn" style="background:var(--dark3);border:1px solid var(--border);color:#fff;border-radius:12px;padding:10px" onclick="alert('Social login UI — integrate with OAuth for production')">
+          <img src="https://www.google.com/favicon.ico" width="18" class="me-2">Continue with Google
+        </button>
+      </div>
+
+      <p class="text-center text-muted small">
+        Don't have an account? <a href="{% url 'signup' %}" style="color:var(--orange);text-decoration:none;font-weight:600">Sign Up Free</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+function togglePwd() {
+    const p = document.getElementById('pwd');
+    const i = document.getElementById('toggle-pwd');
+    if (p.type === 'password') { p.type = 'text'; i.classList.replace('fa-eye', 'fa-eye-slash'); }
+    else { p.type = 'password'; i.classList.replace('fa-eye-slash', 'fa-eye'); }
+}
+</script>
+</body>
+</html>

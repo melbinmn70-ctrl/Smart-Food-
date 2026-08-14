@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Admin — SmartFood{% endblock %}</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<style>
+body{overflow-x:hidden;}
+/* Sidebar */
+.admin-sidebar{background:#111;border-right:1px solid rgba(255,255,255,.07);min-height:100vh;width:240px;position:fixed;top:0;left:0;padding:0;z-index:200;display:flex;flex-direction:column;}
+.admin-brand{padding:22px 20px 20px;border-bottom:1px solid rgba(255,255,255,.07);}
+.admin-brand .logo{font-size:1.4rem;font-weight:700;color:#fff;}
+.admin-brand .sub{font-size:.75rem;color:#888;margin-top:2px;}
+.admin-nav-link{display:flex;align-items:center;gap:11px;padding:11px 20px;color:rgba(255,255,255,.55);text-decoration:none;transition:.2s;font-size:.88rem;border-left:3px solid transparent;margin:1px 0;}
+.admin-nav-link i{width:18px;text-align:center;}
+.admin-nav-link:hover{color:#fff;background:rgba(255,255,255,.05);border-left-color:var(--orange);}
+.admin-nav-link.active{color:#fff;background:rgba(255,107,53,.1);border-left-color:var(--orange);font-weight:600;}
+.admin-nav-section{color:#666;font-size:.7rem;font-weight:700;letter-spacing:1px;padding:14px 20px 4px;text-transform:uppercase;}
+.admin-sidebar-footer{margin-top:auto;padding:12px;border-top:1px solid rgba(255,255,255,.07);}
+
+/* Content */
+.admin-content{margin-left:240px;padding:80px 28px 28px;min-height:100vh;background:var(--dark);}
+
+/* Top bar */
+.admin-topbar{position:fixed;top:0;left:240px;right:0;height:60px;background:rgba(17,17,17,.97);border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:100;backdrop-filter:blur(10px);}
+.admin-topbar .page-title{color:#fff;font-weight:600;font-size:1rem;}
+
+/* Stat card overrides */
+.stat-card{background:#161616;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:22px;}
+.stat-card:hover{border-color:rgba(255,107,53,.25);transform:translateY(-2px);}
+.stat-num{font-size:2rem;font-weight:800;color:#fff;}
+.stat-label{color:#888;font-size:.82rem;margin-top:2px;}
+
+/* Tables */
+.admin-table{color:#ddd!important;}
+.admin-table thead th{color:#888!important;font-size:.82rem;font-weight:600;border-color:rgba(255,255,255,.06)!important;padding:10px 14px!important;}
+.admin-table tbody tr{border-color:rgba(255,255,255,.05)!important;}
+.admin-table tbody td{color:#ddd!important;font-size:.88rem;padding:12px 14px!important;vertical-align:middle;}
+
+/* Form controls in admin */
+.sf-input{background:#1a1a1a!important;border-color:rgba(255,255,255,.1)!important;color:#fff!important;}
+.sf-input:focus{border-color:var(--orange)!important;color:#fff!important;}
+select.sf-input option{background:#1a1a1a;color:#fff;}
+.sf-label{color:#aaa!important;}
+
+@media(max-width:768px){
+  .admin-sidebar{transform:translateX(-100%);}
+  .admin-content{margin-left:0;padding:70px 14px 20px;}
+  .admin-topbar{left:0;}
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="admin-sidebar">
+  <div class="admin-brand">
+    <div class="logo">🍕 Smart<span class="text-orange">Food</span></div>
+    <div class="sub">Admin Panel</div>
+  </div>
+
+  <div style="padding:8px 0;flex:1;overflow-y:auto">
+    <div class="admin-nav-section">Main</div>
+    <a href="{% url 'admin_dashboard' %}" class="admin-nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+      <i class="fas fa-tachometer-alt"></i> Dashboard
+    </a>
+    <a href="{% url 'admin_orders' %}" class="admin-nav-link {% if request.resolver_match.url_name == 'admin_orders' %}active{% endif %}">
+      <i class="fas fa-receipt"></i> Orders
+    </a>
+
+    <div class="admin-nav-section">Manage</div>
+    <a href="{% url 'admin_food' %}" class="admin-nav-link {% if request.resolver_match.url_name == 'admin_food' %}active{% endif %}">
+      <i class="fas fa-utensils"></i> Food Items
+    </a>
+    <a href="{% url 'admin_complaints' %}" class="admin-nav-link {% if request.resolver_match.url_name == 'admin_complaints' %}active{% endif %}">
+      <i class="fas fa-comment-alt"></i> Complaints
+    </a>
+    <a href="{% url 'admin_coupons' %}" class="admin-nav-link {% if request.resolver_match.url_name == 'admin_coupons' %}active{% endif %}">
+      <i class="fas fa-tag"></i> Coupons
+    </a>
+    <a href="{% url 'admin_users' %}" class="admin-nav-link {% if request.resolver_match.url_name == 'admin_users' %}active{% endif %}">
+      <i class="fas fa-users"></i> Users
+    </a>
+  </div>
+
+  <div class="admin-sidebar-footer">
+    <a href="{% url 'home' %}" class="admin-nav-link"><i class="fas fa-home"></i> Back to Site</a>
+    <a href="{% url 'logout' %}" class="admin-nav-link" style="color:#f1aeb5"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+</aside>
+
+<!-- Top bar -->
+<div class="admin-topbar">
+  <span class="page-title">{% block page_title %}Dashboard{% endblock %}</span>
+  <div class="d-flex align-items-center gap-3">
+    <span style="color:#888;font-size:.85rem">{{ user.username }}</span>
+    <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#ff9a3c);
+                display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;color:#fff">
+      {{ user.username.0|upper }}
+    </div>
+  </div>
+</div>
+
+<!-- Toast messages -->
+{% if messages %}
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:9999;margin-top:68px">
+  {% for msg in messages %}
+  <div class="toast show sf-toast {% if msg.tags == 'error' %}toast-error{% elif msg.tags == 'success' %}toast-success{% else %}toast-info{% endif %}" role="alert">
+    <div class="toast-body d-flex align-items-center gap-2">
+      <i class="fas {% if msg.tags == 'error' %}fa-exclamation-circle{% elif msg.tags == 'success' %}fa-check-circle{% else %}fa-info-circle{% endif %}"></i>
+      <span style="flex:1">{{ msg }}</span>
+      <button type="button" class="btn-close btn-close-white ms-1" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="admin-content">
+  {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+document.querySelectorAll('.toast').forEach(function(t){
+  setTimeout(function(){ try{ new bootstrap.Toast(t).hide(); }catch(e){} }, 4000);
+});
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

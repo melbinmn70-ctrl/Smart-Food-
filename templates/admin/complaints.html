@@ -1,0 +1,82 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Complaints — Admin{% endblock %}
+{% block page_title %}💬 Manage Complaints{% endblock %}
+{% block content %}
+
+{% if not complaints %}
+<div class="stat-card text-center" style="padding:40px">
+  <div style="font-size:3.5rem">😊</div>
+  <div style="color:#fff;font-weight:600;margin-top:12px">No complaints found</div>
+  <div style="color:#888;font-size:.88rem;margin-top:6px">All clear! Customers seem happy.</div>
+</div>
+{% endif %}
+
+{% for c in complaints %}
+<div class="stat-card mb-3">
+  <div class="row g-3 align-items-start">
+
+    <div class="col-md-5">
+      <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+        <span style="background:rgba(255,107,53,.15);color:var(--orange);border:1px solid rgba(255,107,53,.25);
+                     padding:3px 10px;border-radius:8px;font-size:.78rem;font-weight:600">
+          {{ c.get_issue_type_display }}
+        </span>
+        <span style="color:#777;font-size:.8rem">{{ c.created_at|date:"d M Y, H:i" }}</span>
+      </div>
+      <div style="color:#fff;font-weight:600;font-size:.95rem">{{ c.subject }}</div>
+      <div style="color:#888;font-size:.82rem;margin-top:4px">
+        By: <strong style="color:#ddd">{{ c.user.username }}</strong>
+        {% if c.order %} · Order: <span style="color:var(--orange)">#{{ c.order.order_id }}</span>{% endif %}
+      </div>
+      <p style="color:#aaa;font-size:.85rem;margin-top:8px;line-height:1.6">{{ c.description }}</p>
+      <div>
+        {% for i in "12345" %}
+          <span style="color:{% if forloop.counter <= c.rating %}#ffc107{% else %}#333{% endif %}">★</span>
+        {% endfor %}
+        <span style="color:#888;font-size:.8rem;margin-left:4px">Rating: {{ c.rating }}/5</span>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <form method="post" action="{% url 'admin_update_complaint' c.id %}">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="sf-label" style="font-size:.78rem">Update Status</label>
+          <select name="status" class="sf-input" style="font-size:.85rem">
+            <option value="pending"   {% if c.status == 'pending' %}selected{% endif %}>⏳ Pending</option>
+            <option value="reviewing" {% if c.status == 'reviewing' %}selected{% endif %}>🔍 Under Review</option>
+            <option value="approved"  {% if c.status == 'approved' %}selected{% endif %}>✅ Approved (Auto Voucher)</option>
+            <option value="rejected"  {% if c.status == 'rejected' %}selected{% endif %}>❌ Rejected</option>
+            <option value="resolved"  {% if c.status == 'resolved' %}selected{% endif %}>🎯 Resolved</option>
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="sf-label" style="font-size:.78rem">Response to Customer</label>
+          <textarea name="admin_response" class="sf-input" rows="2"
+                    placeholder="Write a response...">{{ c.admin_response }}</textarea>
+        </div>
+        <button type="submit" class="sf-btn-primary" style="padding:8px 20px;font-size:.85rem">
+          <i class="fas fa-save me-1"></i>Save Update
+        </button>
+      </form>
+    </div>
+
+    <div class="col-md-3">
+      <div style="color:#888;font-size:.78rem;margin-bottom:8px">Current Status</div>
+      <span class="status-badge status-{% if c.status == 'approved' %}delivered{% elif c.status == 'rejected' %}cancelled{% elif c.status == 'pending' %}pending{% elif c.status == 'reviewing' %}preparing{% else %}delivered{% endif %}">
+        {{ c.get_status_display }}
+      </span>
+      {% if c.voucher_generated %}
+      <div style="background:rgba(255,107,53,.1);border:1px solid rgba(255,107,53,.25);border-radius:12px;padding:14px;margin-top:12px;text-align:center">
+        <div style="font-size:1.3rem">🎁</div>
+        <div style="color:var(--orange);font-weight:700;font-size:.85rem;margin-top:4px">Voucher Generated</div>
+        <div style="color:#fff;font-weight:800;font-size:1rem;letter-spacing:1px">{{ c.voucher_generated.code }}</div>
+        <div style="color:#aaa;font-size:.78rem">{{ c.voucher_generated.discount_value }}% off</div>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

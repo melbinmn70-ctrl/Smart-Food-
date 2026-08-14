@@ -1,0 +1,66 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Orders — Admin{% endblock %}
+{% block page_title %}📦 Manage Orders{% endblock %}
+{% block content %}
+<div class="stat-card">
+  <div style="color:#fff;font-weight:600;margin-bottom:16px">All Orders ({{ orders.count }})</div>
+  <div class="table-responsive">
+    <table class="table admin-table">
+      <thead>
+        <tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Amount</th><th>Payment</th><th>Status</th><th>Date</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td style="color:var(--orange);font-weight:700">#{{ order.order_id }}</td>
+          <td>{{ order.user.username }}</td>
+          <td style="color:#aaa">{{ order.items.count }} item{{ order.items.count|pluralize }}</td>
+          <td style="font-weight:600;color:#fff">₹{{ order.total_amount }}</td>
+          <td style="color:#aaa">{{ order.get_payment_method_display }}</td>
+          <td><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+          <td style="color:#888">{{ order.created_at|date:"d M, H:i" }}</td>
+          <td>
+            <button class="btn btn-sm" style="background:rgba(255,107,53,.15);color:var(--orange);border:1px solid rgba(255,107,53,.3);border-radius:8px;font-size:.82rem"
+                    data-bs-toggle="modal" data-bs-target="#updateModal{{ order.id }}">
+              <i class="fas fa-edit me-1"></i>Update
+            </button>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center;color:#888;padding:24px!important">No orders yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% for order in orders %}
+<div class="modal fade" id="updateModal{{ order.id }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background:#161616;border:1px solid rgba(255,255,255,.1);border-radius:18px">
+      <div class="modal-header" style="border-color:rgba(255,255,255,.08)">
+        <h6 style="color:#fff;font-weight:600;margin:0">Update Order #{{ order.order_id }}</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="{% url 'admin_update_order_status' order.id %}">
+        {% csrf_token %}
+        <div class="modal-body">
+          <label class="sf-label">New Status</label>
+          <select name="status" class="sf-input">
+            <option value="pending"          {% if order.status == 'pending' %}selected{% endif %}>⏳ Pending</option>
+            <option value="preparing"        {% if order.status == 'preparing' %}selected{% endif %}>🍳 Preparing</option>
+            <option value="out_for_delivery" {% if order.status == 'out_for_delivery' %}selected{% endif %}>🛵 Out for Delivery</option>
+            <option value="delivered"        {% if order.status == 'delivered' %}selected{% endif %}>✅ Delivered</option>
+            <option value="cancelled"        {% if order.status == 'cancelled' %}selected{% endif %}>❌ Cancelled</option>
+          </select>
+        </div>
+        <div class="modal-footer" style="border-color:rgba(255,255,255,.08)">
+          <button type="button" class="sf-btn-outline" data-bs-dismiss="modal" style="padding:7px 18px">Cancel</button>
+          <button type="submit" class="sf-btn-primary" style="padding:7px 18px">Update Status</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}
